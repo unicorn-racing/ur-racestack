@@ -50,8 +50,8 @@ slots:
   - id: lidar2d
     name: 2D lidar
     layer: low_level
-    active: hokuyo
-    description: "/scan for SLAM and perception. Two lidars, one at a time: pick it here (the board restarts what depends on /scan)."
+    active: gl5
+    description: "/scan for SLAM and perception. Main: SOSLAB GL-5 (sponsor, 2026-12-04). Two lidars, one at a time: pick it here (the board restarts what depends on /scan)."
     variants:
       - id: hokuyo
         name: Hokuyo UST
@@ -63,7 +63,7 @@ slots:
           - {topic: /scan, type: sensor_msgs/msg/LaserScan, hz: 40}
       - id: gl5
         name: SOSLAB GL-5
-        description: soslab_gl5_driver, sensor 10.110.1.2 (PC 10.110.1.3); time_offset -42.8 ms (measured on nuc4).
+        description: soslab_gl5_driver, sensor 10.110.1.2 (PC 10.110.1.3); time_offset -42.8 ms measured on nuc4, not yet on unicorn3.
         nodes: [gl5_node]
         launch: [ros2, launch, /work/unicorn-rs/cars/unicorn3/sensors/gl5.launch.xml]
         grace_s: 10
@@ -78,8 +78,8 @@ modules:
     launch: [ros2, launch, /work/unicorn-rs/cars/unicorn3/sensors/vesc.launch.xml]
     grace_s: 10
     provides:
-      - {topic: /vesc/odom, type: nav_msgs/msg/Odometry, hz: 20}
-      - {topic: /vesc/sensors/core, type: vesc_msgs/msg/VescStateStamped, hz: 20}
+      - {topic: /vesc/odom, type: nav_msgs/msg/Odometry, hz: 50}
+      - {topic: /vesc/sensors/core, type: vesc_msgs/msg/VescStateStamped, hz: 50}
   - id: imu
     name: IMU (MicroStrain)
     layer: low_level
@@ -124,8 +124,11 @@ modules:
     grace_s: 10
     requires: [/scan, /vesc/odom, /imu/data]
     provides:
-      - {topic: /car_state/odom, type: nav_msgs/msg/Odometry, hz: 10}
-      - {topic: /tracked_pose, type: geometry_msgs/msg/PoseStamped, hz: 10}
+      # Localization: /car_state/odom at the wheel-odometry rate (/vesc/odom, 50 Hz recorded), /tracked_pose at the
+      # scan rate (40 Hz, Hokuyo or GL-5). Mapping: both once per scan the mapper returns (at most 40 Hz). Replay of a
+      # recorded run: /car_state/odom 49.5 Hz.
+      - {topic: /car_state/odom, type: nav_msgs/msg/Odometry, hz: 50}
+      - {topic: /tracked_pose, type: geometry_msgs/msg/PoseStamped, hz: 40}
       - {topic: /map, type: nav_msgs/msg/OccupancyGrid, hz: 0}
   - id: track
     name: Track & Frenet
