@@ -18,6 +18,7 @@ Two people: one drives the gamepad (deadman), one watches ur-pit with E-STOP. Ga
 | Autodrive cap | hold RB with the controller on (any track) | wheel speed never above `max_auto_speed` |
 | E-STOP | ur-pit E-STOP while turning | stop at once; modules that drive are off |
 | Link loss | turn the laptop WiFi off while RB is held | stop within 0.5 s (the pad keeps the deadman; ur-pit is not in the loop) |
+| VESC timeout (once per car) | gate off. Export the VESC config first (VESC Tool, USB) to `cars/unicorn3/vesc/` and commit it. Set App > General > Timeout to 500 ms, write, export again. Then `bench_test.py timeout` in the container | last command → wheel stopped below 1.0 s (was 1.29 s; spin-down adds to the 0.5 s); then redo Link loss |
 | Bench buttons | CONTROL BOARD actions Wheels 0.5 m/s, Steer left/right | as named |
 
 ## 2. Map the track (floor, gamepad only)
