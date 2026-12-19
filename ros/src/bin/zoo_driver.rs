@@ -1,7 +1,7 @@
 //! `zoo_driver`: runs a zoo / unicorn-next driver (`unicorn_zoo::Driver`) live in the ROS
 //! sim, in place of the stack's perception + state machine + planners + controller.
 //!
-//! Uses only public API: `unicorn_next::build` (falling back to `unicorn_zoo::build_driver`),
+//! Uses only public API: `unicorn_next::build`, then `unicorn_zoo_learn::build_learned`, then `unicorn_zoo::build_driver`,
 //! then `Driver::reset` once and `act` / `plan` / `diagnostics` / `detections` /
 //! `take_events` per tick, with the same inputs the bench gives it:
 //!
@@ -43,9 +43,13 @@ use unicorn_nodes::{convert, params_to_yaml, sensor_qos, spin, NodeResult};
 use unicorn_sim::{GridMap, VehicleParams};
 use unicorn_zoo::{Driver, DriverSpec, FrenetState, Obs, RefLine, RegistryError, SlotCtx};
 
-/// As unicorn-bench's `runner::build_all`, without the learned and full-stack crates.
+/// As unicorn-bench's `runner::build_all`, without the full-stack crate. Learned policies
+/// (`ppo:`, `tinylidarnet:`) run at 20 Hz: launch with `ctrl_hz:=20`.
 fn build_all(spec: &DriverSpec) -> Result<(Driver, Value), RegistryError> {
     if let Some(r) = unicorn_next::build(spec, build_all) {
+        return r;
+    }
+    if let Some(r) = unicorn_zoo_learn::build_learned(spec) {
         return r;
     }
     unicorn_zoo::build_driver(spec)
