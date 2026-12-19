@@ -45,6 +45,7 @@
   <arg name="pitwall_record"   default=""             description="record the telemetry to this .urtel file"/>
   <arg name="use_zoo_driver" default="false" description="run a zoo / unicorn-next driver (zoo_driver) instead of the stack's perception, planners and controller"/>
   <arg name="zoo_driver"     default="next"  description="driver spec for zoo_driver, e.g. next or next:{&quot;aggressiveness&quot;:0.7}"/>
+  <arg name="ctrl_hz"       default="50.0" description="zoo_driver control rate in Hz (learned policies ppo / tinylidarnet: 20)"/>
   <arg name="respawn_after_wall_crash" default="false" description="demo only: respawn the ego on the raceline after a wall crash"/>
   <arg name="sim_backend" default="gym" description="gym: the built-in Rust simulator (gym_bridge). isaac: an external Isaac simulator (HMCLab_Isaac scripts/ros2_sim.py) publishes /scan_raw, /car_state/odom, /vesc/odom, /map and the transforms"/>
 
@@ -202,6 +203,7 @@
     <node pkg="unicorn_nodes" exec="zoo_driver" name="zoo_driver" output="screen">
       <remap from="/car_state/odom" to="/slam/odom"/>
       <param name="driver" value="$(var zoo_driver)"/>
+      <param name="ctrl_hz" value="$(var ctrl_hz)"/>
       <param name="map_dir" value="$(var maps_dir)/$(var map)"/>
       <param name="map_yaml" value="$(var map_yaml)"/>
       <param name="dynamics" value="$(var config)/SIM/dynamics.yaml"/>
@@ -210,6 +212,7 @@
   <group if="$(eval '\'$(var use_zoo_driver)\' == \'true\' and \'$(var localization)\' != \'slam\'')">
     <node pkg="unicorn_nodes" exec="zoo_driver" name="zoo_driver" output="screen">
       <param name="driver" value="$(var zoo_driver)"/>
+      <param name="ctrl_hz" value="$(var ctrl_hz)"/>
       <param name="map_dir" value="$(var maps_dir)/$(var map)"/>
       <param name="map_yaml" value="$(var map_yaml)"/>
       <param name="dynamics" value="$(var config)/SIM/dynamics.yaml"/>

@@ -29,6 +29,7 @@ ur-telemetry = { path = "../pitwall/ur-telemetry" }
 ur-control-board = { path = "../pitwall/ur-control-board" }
 unicorn-zoo = { path = "../crates/unicorn-zoo" }
 unicorn-next = { path = "../crates/unicorn-next" }
+unicorn-zoo-learn = { path = "../crates/unicorn-zoo-learn" }  # ONNX via tract (pure Rust, no native lib)
 unicorn-slam = { path = "../crates/unicorn-slam" }
 serde_yaml = "0.9"
 serde_json = { version = "1", features = ["float_roundtrip"] }  # exact float parsing like Python json; must not depend on which crates are built together
